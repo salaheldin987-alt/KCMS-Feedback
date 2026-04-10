@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Submission — KCMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --navy: #0a1628; --navy-mid: #112240; --navy-light: #1a2f4a;
+    --gold: #c9a84c; --gold-light: #e8c97a;
+    --cream: #f5f0e8; --gray: #8892a4;
+    --border: rgba(201,168,76,0.2);
+    --green: #5cce8a; --red: #e05c5c; --blue: #5ca8e0; --purple: #9b7fe0; --orange: #e09b5c;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--navy); color: var(--cream); min-height: 100vh; }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(10,22,40,0.95); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 900; color: var(--gold); text-decoration: none; }
+  .nav-logo span { color: var(--cream); }
+  .nav-links { display: flex; gap: 2rem; align-items: center; }
+  .nav-links a { color: var(--gray); font-size: 0.85rem; font-weight: 500; text-decoration: none; letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+  .nav-links .btn-nav { border: 1px solid var(--gold); color: var(--gold); padding: 0.45rem 1.1rem; border-radius: 3px; transition: all 0.2s; }
+  .nav-links .btn-nav:hover { background: var(--gold); color: var(--navy); }
+
+  .page-wrap { max-width: 680px; margin: 0 auto; padding: 4rem 2rem; }
+  .page-tag { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; display: block; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2.4rem; font-weight: 900; color: var(--cream); margin-bottom: 0.5rem; }
+  .page-sub { color: var(--gray); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2.5rem; }
+
+  /* SEARCH BOX */
+  .search-card { background: var(--navy-mid); border: 1px solid var(--border); border-radius: 10px; padding: 2rem; margin-bottom: 2rem; }
+  .search-card label { display: block; font-size: 0.73rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gray); margin-bottom: 0.6rem; }
+  .search-row { display: flex; gap: 0.8rem; }
+  .code-input {
+    flex: 1; background: var(--navy); border: 1px solid var(--border);
+    color: var(--cream); padding: 0.8rem 1.2rem;
+    border-radius: 6px; font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+    transition: border-color 0.2s;
+  }
+  .code-input:focus { outline: none; border-color: var(--gold); }
+  .code-input::placeholder { color: #2a3a50; font-size: 1rem; letter-spacing: 0.05em; font-family: 'DM Sans', sans-serif; font-weight: 400; }
+  .btn-track {
+    background: var(--gold); color: var(--navy); border: none;
+    padding: 0.8rem 1.8rem; border-radius: 6px; font-weight: 700;
+    font-size: 0.92rem; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-track:hover { background: var(--gold-light); }
+  .error-msg { background: rgba(224,92,92,0.1); border: 1px solid rgba(224,92,92,0.3); border-radius: 6px; padding: 0.8rem 1rem; color: #f08080; font-size: 0.85rem; margin-top: 1rem; display: none; }
+
+  /* RESULT CARD */
+  .result-card { display: none; background: var(--navy-mid); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .result-header { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  .result-type { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; padding: 0.3rem 0.8rem; border-radius: 20px; }
+  .type-Complaint { background: rgba(224,92,92,0.15); color: var(--red); }
+  .type-Course-Feedback { background: rgba(92,168,224,0.15); color: var(--blue); }
+  .type-Suggestion { background: rgba(92,206,138,0.15); color: var(--green); }
+  .type-Problem-Report { background: rgba(155,127,224,0.15); color: var(--purple); }
+  .result-code { font-size: 0.78rem; color: var(--gray); font-family: 'Playfair Display', serif; letter-spacing: 0.1em; }
+
+  .result-body { padding: 2rem; }
+  .result-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--cream); margin-bottom: 1rem; }
+
+  /* STATUS TIMELINE */
+  .status-timeline { display: flex; gap: 0; margin-bottom: 2rem; }
+  .status-step { flex: 1; text-align: center; position: relative; }
+  .status-step::before { content: ''; position: absolute; top: 14px; left: 50%; right: -50%; height: 2px; background: var(--border); z-index: 0; }
+  .status-step:last-child::before { display: none; }
+  .status-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); background: var(--navy); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; position: relative; z-index: 1; font-size: 0.75rem; }
+  .status-dot.done { background: var(--green); border-color: var(--green); color: var(--navy); font-weight: 700; }
+  .status-dot.current { background: var(--gold); border-color: var(--gold); color: var(--navy); font-weight: 700; }
+  .status-label { font-size: 0.7rem; color: var(--gray); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+  .status-label.done, .status-label.current { color: var(--cream); }
+
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  .meta-item { background: var(--navy); border: 1px solid var(--border); border-radius: 6px; padding: 0.8rem 1rem; }
+  .meta-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gray); margin-bottom: 0.25rem; font-weight: 600; }
+  .meta-value { font-size: 0.9rem; color: var(--cream); font-weight: 500; }
+
+  .desc-section { margin-bottom: 1.5rem; }
+  .desc-section h4 { font-size: 0.73rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gray); margin-bottom: 0.6rem; }
+  .desc-text { background: var(--navy); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.2rem; font-size: 0.9rem; color: var(--cream); line-height: 1.7; }
+
+  .response-section { background: rgba(92,206,138,0.07); border: 1px solid rgba(92,206,138,0.25); border-radius: 8px; padding: 1.2rem 1.5rem; }
+  .response-section h4 { font-size: 0.73rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--green); margin-bottom: 0.6rem; }
+  .response-text { font-size: 0.9rem; color: var(--cream); line-height: 1.7; }
+  .no-response { font-size: 0.88rem; color: var(--gray); font-style: italic; }
+
+  .priority-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 20px; }
+  .p-Normal { background: rgba(136,146,164,0.2); color: var(--gray); }
+  .p-High { background: rgba(224,155,92,0.2); color: var(--orange); }
+  .p-Urgent { background: rgba(224,92,92,0.2); color: var(--red); }
+
+  .stars-display { color: var(--gold); font-size: 1rem; letter-spacing: 0.1rem; }
+
+  .loading { display: flex; justify-content: center; padding: 3rem; gap: 0.5rem; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); animation: bounce 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-10px)} }
+
+  @media(max-width:768px) {
+    nav { padding: 1rem 1.5rem; }
+    .page-wrap { padding: 2rem 1.5rem; }
+    .search-row { flex-direction: column; }
+    .meta-grid { grid-template-columns: 1fr; }
+    .nav-links a:not(.btn-nav) { display: none; }
+    .status-timeline { flex-direction: column; gap: 0.5rem; }
+    .status-step::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">KCMS <span>· Feedback</span></a>
+  <div class="nav-links">
+    <a href="submit.html">Submit</a>
+    <a href="track.html" class="active">Track</a>
+    <a href="login.html" class="btn-nav">Admin</a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <span class="page-tag">Track Your Submission</span>
+  <h1 class="page-title">Check Status</h1>
+  <p class="page-sub">Enter the 8-character tracking code you received when you submitted your feedback.</p>
+
+  <div class="search-card">
+    <label>Tracking Code</label>
+    <div class="search-row">
+      <input class="code-input" id="codeInput" type="text" placeholder="e.g. AB3K9XTZ" maxlength="8" oninput="this.value=this.value.toUpperCase()">
+      <button class="btn-track" onclick="trackSubmission()">Track →</button>
+    </div>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div id="resultContent"></div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://uotxrxixyyqgzyjnasgx.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_fDdMxOswlp94txp5TssRlA_Oas-_d2H';
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Pre-fill from URL
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('code')) {
+  document.getElementById('codeInput').value = urlParams.get('code').toUpperCase();
+  trackSubmission();
+}
+
+document.getElementById('codeInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') trackSubmission();
+});
+
+async function trackSubmission() {
+  const code = document.getElementById('codeInput').value.trim().toUpperCase();
+  const errEl = document.getElementById('errorMsg');
+  errEl.style.display = 'none';
+
+  if (code.length < 8) {
+    errEl.textContent = 'Please enter your full 8-character tracking code.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const card = document.getElementById('resultCard');
+  card.style.display = 'block';
+  document.getElementById('resultContent').innerHTML = `<div class="loading"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+
+  try {
+    const { data, error } = await sb
+      .from('feedback')
+      .select('tracking_code, type, title, description, course, semester, subject_faculty, rating, priority, status, admin_response, created_at')
+      .eq('tracking_code', code)
+      .single();
+
+    if (error || !data) throw new Error('Not found');
+    renderResult(data);
+  } catch {
+    card.style.display = 'none';
+    errEl.textContent = 'No submission found with this tracking code. Please check the code and try again.';
+    errEl.style.display = 'block';
+  }
+}
+
+function renderResult(d) {
+  const statuses = ['Pending', 'In Review', 'Resolved'];
+  const currentIdx = statuses.indexOf(d.status);
+  const typeClass = d.type.replace(/\s+/g, '-');
+  const date = new Date(d.created_at).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+  const stars = d.rating ? '★'.repeat(d.rating) + '☆'.repeat(5 - d.rating) : null;
+
+  const timeline = statuses.map((s, i) => {
+    const cls = i < currentIdx ? 'done' : i === currentIdx ? 'current' : '';
+    return `
+      <div class="status-step">
+        <div class="status-dot ${cls}">${i < currentIdx ? '✓' : i + 1}</div>
+        <div class="status-label ${cls}">${s}</div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('resultContent').innerHTML = `
+    <div class="result-header">
+      <div>
+        <span class="result-type type-${typeClass}">${d.type}</span>
+      </div>
+      <span class="result-code"># ${d.tracking_code}</span>
+    </div>
+    <div class="result-body">
+      <div class="result-title">${d.title}</div>
+
+      <div class="status-timeline">${timeline}</div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">Submitted</div>
+          <div class="meta-value">${date}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Priority</div>
+          <div class="meta-value"><span class="priority-badge p-${d.priority}">${d.priority}</span></div>
+        </div>
+        ${d.course ? `<div class="meta-item"><div class="meta-label">Course</div><div class="meta-value">${d.course}${d.semester ? ' — Sem ' + d.semester : ''}</div></div>` : ''}
+        ${d.subject_faculty ? `<div class="meta-item"><div class="meta-label">Subject / Faculty</div><div class="meta-value">${d.subject_faculty}</div></div>` : ''}
+        ${stars ? `<div class="meta-item"><div class="meta-label">Rating</div><div class="meta-value stars-display">${stars}</div></div>` : ''}
+      </div>
+
+      <div class="desc-section">
+        <h4>Your Submission</h4>
+        <div class="desc-text">${d.description.replace(/\n/g, '<br>')}</div>
+      </div>
+
+      <div class="response-section">
+        <h4>Admin Response</h4>
+        ${d.admin_response
+          ? `<div class="response-text">${d.admin_response.replace(/\n/g, '<br>')}</div>`
+          : `<div class="no-response">No response yet. Your submission is ${d.status === 'Pending' ? 'pending review' : 'currently being reviewed'}. Please check back later.</div>`
+        }
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>

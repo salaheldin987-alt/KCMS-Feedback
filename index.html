@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Feedback Portal — KCMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628; --navy-mid: #112240; --navy-light: #1a2f4a;
+    --gold: #c9a84c; --gold-light: #e8c97a;
+    --cream: #f5f0e8; --gray: #8892a4;
+    --border: rgba(201,168,76,0.2);
+    --green: #5cce8a; --red: #e05c5c; --blue: #5ca8e0; --purple: #9b7fe0;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--navy); color: var(--cream); overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(10,22,40,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 900; color: var(--gold); text-decoration: none; }
+  .nav-logo span { color: var(--cream); }
+  .nav-links { display: flex; gap: 2rem; align-items: center; }
+  .nav-links a { color: var(--gray); font-size: 0.85rem; font-weight: 500; text-decoration: none; letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+  .nav-links .btn-nav { border: 1px solid var(--gold); color: var(--gold); padding: 0.45rem 1.1rem; border-radius: 3px; transition: all 0.2s; }
+  .nav-links .btn-nav:hover { background: var(--gold); color: var(--navy); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 8rem 4rem 4rem; position: relative; overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 60% 50%, rgba(201,168,76,0.07) 0%, transparent 70%);
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 680px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border: 1px solid var(--border); padding: 0.4rem 1rem; border-radius: 50px;
+    font-size: 0.78rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 2rem;
+  }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 5.5vw, 5rem); font-weight: 900; line-height: 1.08; color: var(--cream); margin-bottom: 1.5rem; }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero p { font-size: 1.05rem; color: var(--gray); line-height: 1.8; max-width: 500px; margin-bottom: 3rem; }
+  .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary { background: var(--gold); color: var(--navy); padding: 0.9rem 2.2rem; border-radius: 4px; font-weight: 700; font-size: 0.9rem; text-decoration: none; letter-spacing: 0.05em; transition: all 0.2s; display: inline-block; }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-secondary { border: 1px solid rgba(245,240,232,0.3); color: var(--cream); padding: 0.9rem 2.2rem; border-radius: 4px; font-weight: 500; font-size: 0.9rem; text-decoration: none; transition: all 0.2s; display: inline-block; }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+  .hero-deco { position: absolute; right: 4rem; top: 50%; transform: translateY(-50%); font-family: 'Playfair Display', serif; font-size: 16vw; font-weight: 900; color: var(--gold); opacity: 0.06; pointer-events: none; user-select: none; line-height: 1; }
+
+  /* TYPE CARDS */
+  .section { padding: 6rem 4rem; }
+  .section-tag { display: inline-block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 700; color: var(--cream); line-height: 1.2; margin-bottom: 3rem; }
+
+  .types-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+  .type-card {
+    background: var(--navy-mid); border: 1px solid var(--border);
+    border-radius: 10px; padding: 2rem; text-decoration: none;
+    display: block; transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .type-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .type-card:hover { transform: translateY(-4px); }
+  .type-card:hover::before { transform: scaleX(1); }
+  .type-card.complaint::before { background: var(--red); }
+  .type-card.feedback::before { background: var(--blue); }
+  .type-card.suggestion::before { background: var(--green); }
+  .type-card.problem::before { background: var(--purple); }
+  .type-card:hover.complaint { border-color: rgba(224,92,92,0.4); }
+  .type-card:hover.feedback { border-color: rgba(92,168,224,0.4); }
+  .type-card:hover.suggestion { border-color: rgba(92,206,138,0.4); }
+  .type-card:hover.problem { border-color: rgba(155,127,224,0.4); }
+  .type-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+  .type-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--cream); margin-bottom: 0.5rem; }
+  .type-desc { font-size: 0.85rem; color: var(--gray); line-height: 1.6; }
+
+  /* HOW IT WORKS */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .step { text-align: center; padding: 2rem; }
+  .step-num { font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 900; color: rgba(201,168,76,0.15); line-height: 1; margin-bottom: 0.5rem; }
+  .step h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--cream); margin-bottom: 0.6rem; }
+  .step p { font-size: 0.85rem; color: var(--gray); line-height: 1.7; }
+
+  /* PRIVACY BANNER */
+  .privacy-banner {
+    margin: 0 4rem 4rem;
+    background: rgba(92,206,138,0.08); border: 1px solid rgba(92,206,138,0.25);
+    border-radius: 10px; padding: 2rem 2.5rem;
+    display: flex; gap: 1.5rem; align-items: flex-start;
+  }
+  .privacy-icon { font-size: 2rem; flex-shrink: 0; }
+  .privacy-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--green); margin-bottom: 0.4rem; }
+  .privacy-text { font-size: 0.88rem; color: var(--gray); line-height: 1.7; }
+
+  footer { border-top: 1px solid var(--border); padding: 2.5rem 4rem; display: flex; align-items: center; justify-content: space-between; color: var(--gray); font-size: 0.82rem; }
+  footer a { color: var(--gold); text-decoration: none; }
+
+  @media(max-width:768px) {
+    nav { padding: 1rem 1.5rem; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    .hero-deco { display: none; }
+    .section { padding: 4rem 1.5rem; }
+    .steps { grid-template-columns: 1fr; }
+    .privacy-banner { margin: 0 1.5rem 3rem; }
+    footer { flex-direction: column; gap: 1rem; padding: 2rem 1.5rem; }
+    .nav-links a:not(.btn-nav) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">KCMS <span>· Feedback</span></a>
+  <div class="nav-links">
+    <a href="submit.html">Submit</a>
+    <a href="track.html">Track</a>
+    <a href="login.html" class="btn-nav">Admin</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Your voice matters</div>
+    <h1>Student<br><em>Feedback</em><br>Portal</h1>
+    <p>Submit complaints, course feedback, suggestions, and problem reports to Karnataka College of Management & Science — all completely anonymous.</p>
+    <div class="hero-cta">
+      <a href="submit.html" class="btn-primary">Submit Feedback</a>
+      <a href="track.html" class="btn-secondary">Track My Submission</a>
+    </div>
+  </div>
+  <div class="hero-deco">F</div>
+</section>
+
+<section class="section">
+  <div class="section-tag">What you can submit</div>
+  <div class="section-title">Four Ways to Be Heard</div>
+  <div class="types-grid">
+    <a href="submit.html?type=complaint" class="type-card complaint">
+      <div class="type-icon">⚠️</div>
+      <div class="type-title">Complaint</div>
+      <div class="type-desc">Report issues regarding faculty conduct, facilities, administrative processes, or any concern requiring official attention.</div>
+    </a>
+    <a href="submit.html?type=feedback" class="type-card feedback">
+      <div class="type-icon">📝</div>
+      <div class="type-title">Course Feedback</div>
+      <div class="type-desc">Share your experience about a specific course — teaching quality, syllabus, pace, or learning materials.</div>
+    </a>
+    <a href="submit.html?type=suggestion" class="type-card suggestion">
+      <div class="type-icon">💡</div>
+      <div class="type-title">Suggestion</div>
+      <div class="type-desc">Propose improvements for college facilities, events, academic programs, or student services.</div>
+    </a>
+    <a href="submit.html?type=problem" class="type-card problem">
+      <div class="type-icon">🔧</div>
+      <div class="type-title">Problem Report</div>
+      <div class="type-desc">Report technical issues, infrastructure problems, or anything that needs urgent fixing on campus.</div>
+    </a>
+  </div>
+</section>
+
+<div class="privacy-banner">
+  <div class="privacy-icon">🔒</div>
+  <div>
+    <div class="privacy-title">100% Anonymous — Always</div>
+    <div class="privacy-text">Your identity is never stored. Whether you are logged in or not, your name, email, and student ID are never attached to your submission. The admin sees only your message and a randomly generated tracking code. No one can trace a submission back to you.</div>
+  </div>
+</div>
+
+<section class="section" style="background: var(--navy-mid); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="section-tag">How it works</div>
+  <div class="section-title">Simple. Private. Effective.</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Submit Anonymously</h3>
+      <p>Fill out the form, choose a category, and describe your concern. No personal information is ever collected or stored.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Get a Tracking Code</h3>
+      <p>You receive a unique 8-character code. Save it — this is your only way to track the status of your submission.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Track the Response</h3>
+      <p>Enter your tracking code anytime to see the current status and any response from the administration.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>© 2025 Karnataka College of Management & Science</div>
+  <div><a href="submit.html">Submit</a> · <a href="track.html" style="margin-left:0.5rem">Track</a> · <a href="login.html" style="margin-left:0.5rem">Admin</a></div>
+</footer>
+
+</body>
+</html>
